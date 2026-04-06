@@ -1,0 +1,235 @@
+<!-- ==================== Version 1.0.1 ==================== -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4A90D9">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <title>LiCoNote</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ==================== HEADER ==================== -->
+    <header id="appHeader">
+        <h1 class="app-title">LiCoNote</h1>
+        <button id="btnSettings" class="btn-icon" aria-label="Paramètres">⚙️</button>
+    </header>
+
+    <!-- ==================== VUE PRINCIPALE ==================== -->
+    <main id="viewHome" class="view active">
+        <!-- Zone Notifications -->
+        <section id="notificationZone" class="notification-zone collapsed">
+            <div class="notification-header" id="notifHeader">
+                <h2>Notifications</h2>
+                <button id="btnAllNotifs" class="btn-icon-small" aria-label="Voir toutes les notifications">📖</button>
+            </div>
+            <div class="notification-list" id="notifList">
+                <!-- Notifications dynamiques -->
+            </div>
+            <p class="notif-empty" id="notifEmpty">Aucun rappel ou RDV à venir</p>
+        </section>
+
+        <!-- Bouton accès liste clients -->
+        <button id="btnGoClients" class="btn-primary btn-large">
+            <span>📋</span> Liste des clients
+        </button>
+    </main>
+
+    <!-- ==================== VUE TOUTES NOTIFICATIONS ==================== -->
+    <main id="viewAllNotifs" class="view">
+        <div class="view-header">
+            <button class="btn-back" id="btnBackFromNotifs">← Retour</button>
+            <h2>Toutes les notifications</h2>
+        </div>
+        <div class="notification-list full-list" id="allNotifList"></div>
+        <p class="notif-empty" id="allNotifEmpty" style="display:none;">Aucune notification</p>
+    </main>
+
+    <!-- ==================== VUE LISTE CLIENTS ==================== -->
+    <main id="viewClients" class="view">
+        <div class="view-header">
+            <button class="btn-back" id="btnBackFromClients">← Retour</button>
+            <h2>Clients</h2>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="searchClient" placeholder="🔍 Rechercher un client..." autocomplete="off">
+        </div>
+        <div class="client-list" id="clientList"></div>
+        <button id="btnAddClient" class="btn-fab" aria-label="Ajouter un client">+</button>
+    </main>
+
+    <!-- ==================== VUE FICHE CLIENT (Création / Édition) ==================== -->
+    <main id="viewClientForm" class="view">
+        <div class="view-header">
+            <button class="btn-back" id="btnBackFromForm">← Retour</button>
+            <h2 id="formTitle">Nouveau client</h2>
+        </div>
+        <form id="clientForm" class="client-form" autocomplete="off">
+            <input type="hidden" id="clientId">
+            <div class="form-group">
+                <label for="clientNom">Nom *</label>
+                <input type="text" id="clientNom" required>
+            </div>
+            <div class="form-group">
+                <label for="clientPrenom">Prénom</label>
+                <input type="text" id="clientPrenom">
+            </div>
+            <div class="form-group">
+                <label for="clientAdresse">Adresse</label>
+                <input type="text" id="clientAdresse" placeholder="Numéro et rue">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="clientVille">Ville</label>
+                    <input type="text" id="clientVille" placeholder="Ville">
+                </div>
+                <div class="form-group">
+                    <label for="clientCp">Code postal</label>
+                    <input type="text" id="clientCp" placeholder="00000" maxlength="5">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="clientTel">Téléphone</label>
+                <input type="tel" id="clientTel">
+            </div>
+            <div class="form-group">
+                <label for="clientMail">Email</label>
+                <input type="email" id="clientMail">
+            </div>
+            <div class="form-group">
+                <label for="clientNotes">Notes diverses</label>
+                <textarea id="clientNotes" rows="3" placeholder="Ex: Présent uniquement les mercredis..."></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary" id="btnSaveClient">💾 Enregistrer</button>
+                <button type="button" class="btn-danger" id="btnDeleteClient" style="display:none;">🗑️ Supprimer</button>
+            </div>
+        </form>
+    </main>
+
+    <!-- ==================== VUE DÉTAIL CLIENT ==================== -->
+    <main id="viewClientDetail" class="view">
+        <div class="view-header">
+            <button class="btn-back" id="btnBackFromDetail">← Retour</button>
+            <h2 id="detailTitle">Client</h2>
+            <button class="btn-icon" id="btnEditClient" aria-label="Modifier">✏️</button>
+        </div>
+        <div class="detail-content" id="detailContent">
+            <!-- Infos client -->
+            <div class="detail-card" id="detailInfos"></div>
+
+            <!-- Onglets -->
+            <div class="tabs">
+                <button class="tab active" data-tab="tabRdv">RDV / Rappels</button>
+                <button class="tab" data-tab="tabTravaux">Travaux</button>
+            </div>
+
+            <!-- Onglet RDV / Rappels -->
+            <div class="tab-content active" id="tabRdv">
+                <button class="btn-secondary btn-block" id="btnAddRdv">+ Ajouter un RDV / Rappel</button>
+                <div id="rdvList" class="rdv-list"></div>
+            </div>
+
+            <!-- Onglet Travaux -->
+            <div class="tab-content" id="tabTravaux">
+                <button class="btn-secondary btn-block" id="btnAddTravail">+ Ajouter un travail réalisé</button>
+                <div id="travauxList" class="travaux-list"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL RDV / RAPPEL ==================== -->
+    <div class="modal-overlay" id="modalRdv">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalRdvTitle">Nouveau RDV / Rappel</h3>
+                <button class="btn-close" id="btnCloseRdv">✕</button>
+            </div>
+            <form id="rdvForm">
+                <input type="hidden" id="rdvId">
+                <div class="form-group">
+                    <label for="rdvNote">Description *</label>
+                    <textarea id="rdvNote" rows="3" required placeholder="Ex: Rappeler Mme Dupont pour devis..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="rdvDate">Date du RDV (facultatif)</label>
+                    <input type="datetime-local" id="rdvDate">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">💾 Enregistrer</button>
+                    <button type="button" class="btn-danger" id="btnDeleteRdv" style="display:none;">🗑️ Supprimer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TRAVAIL ==================== -->
+    <div class="modal-overlay" id="modalTravail">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTravailTitle">Nouveau travail</h3>
+                <button class="btn-close" id="btnCloseTravail">✕</button>
+            </div>
+            <form id="travailForm">
+                <input type="hidden" id="travailId">
+                <div class="form-group">
+                    <label for="travailDesc">Description *</label>
+                    <textarea id="travailDesc" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="travailDate">Date de réalisation</label>
+                    <input type="date" id="travailDate">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">💾 Enregistrer</button>
+                    <button type="button" class="btn-danger" id="btnDeleteTravail" style="display:none;">🗑️ Supprimer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL PARAMÈTRES ==================== -->
+    <div class="modal-overlay" id="modalSettings">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3>Paramètres</h3>
+                <button class="btn-close" id="btnCloseSettings">✕</button>
+            </div>
+            <div class="settings-content">
+                <h4>Thèmes</h4>
+                <div class="theme-grid" id="themeGrid"></div>
+
+                <h4>Données</h4>
+                <div class="data-actions">
+                    <button class="btn-secondary" id="btnExport">📤 Exporter</button>
+                    <button class="btn-secondary" id="btnImport">📥 Importer</button>
+                    <input type="file" id="fileImport" accept=".json" style="display:none;">
+                </div>
+
+                <div class="copyright">
+                    ©2026 - LEROY Aurélien - Version : 1.0.1
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CONFIRMATION ==================== -->
+    <div class="modal-overlay" id="modalConfirm">
+        <div class="modal modal-small">
+            <div class="modal-header">
+                <h3 id="confirmTitle">Confirmation</h3>
+            </div>
+            <p id="confirmMsg"></p>
+            <div class="form-actions">
+                <button class="btn-primary" id="btnConfirmYes">Confirmer</button>
+                <button class="btn-secondary" id="btnConfirmNo">Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
